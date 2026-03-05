@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Animal Color Dodge</title>
+<style>
+body{
+  font-family: Arial;
+  text-align:center;
+  background:#f4f4f4;
+}
+
+#gameCanvas{
+  background:white;
+  border:3px solid black;
+  display:none;
+  margin:auto;
+}
+
+button{
+  padding:10px 20px;
+  margin:5px;
+  font-size:18px;
+  cursor:pointer;
+}
+
+#info{
+  font-size:20px;
+  margin:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Animal Color Dodge</h1>
+
+<div id="menu">
+<p>Choose your animal</p>
+
+<button onclick="startGame('🐱')">Cat</button>
+<button onclick="startGame('🐶')">Dog</button>
+<button onclick="startGame('🐼')">Panda</button>
+<button onclick="startGame('🦁')">Lion</button>
+<button onclick="startGame('🦖')">Dinosaur</button>
+
+</div>
+
+<div id="info"></div>
+
+<canvas id="gameCanvas" width="500" height="600"></canvas>
+
+<script>
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let player = {x:250,y:540,size:40,emoji:"🐱"};
+let blocks=[];
+let lives=3;
+let score=0;
+
+const colors=["red","blue","green","yellow","purple","orange"];
+let forbiddenColor="red";
+
+let gameRunning=false;
+
+function startGame(animal){
+
+document.getElementById("menu").style.display="none";
+canvas.style.display="block";
+
+player.emoji=animal;
+
+lives=3;
+score=0;
+blocks=[];
+
+forbiddenColor = colors[Math.floor(Math.random()*colors.length)];
+
+gameRunning=true;
+
+updateInfo();
+
+gameLoop();
+
+}
+
+function updateInfo(){
+
+document.getElementById("info").innerHTML =
+"❌ Don't touch: <b style='color:"+forbiddenColor+"'>"+forbiddenColor+"</b> | Lives: "+lives+" | Score: "+score;
+
+}
+
+document.addEventListener("keydown",function(e){
+
+if(e.key==="ArrowLeft") player.x-=25;
+if(e.key==="ArrowRight") player.x+=25;
+
+});
+
+function spawnBlock(){
+
+let color=colors[Math.floor(Math.random()*colors.length)];
+
+blocks.push({
+x:Math.random()*460,
+y:-40,
+size:40,
+color:color
+});
+
+}
+
+function drawPlayer(){
+
+ctx.font="40px Arial";
+ctx.fillText(player.emoji,player.x,player.y);
+
+}
+
+function drawBlocks(){
+
+blocks.forEach(block=>{
+ctx.fillStyle=block.color;
+ctx.fillRect(block.x,block.y,block.size,block.size);
+});
+
+}
+
+function updateBlocks(){
+
+blocks.forEach(block=>{
+block.y+=3;
+
+if(block.y>600){
+score++;
+updateInfo();
+}
+});
+
+blocks = blocks.filter(b=>b.y<620);
+
+}
+
+function checkCollisions(){
+
+blocks.forEach(block=>{
+
+if(
+block.x < player.x+30 &&
+block.x+block.size > player.x &&
+block.y < player.y &&
+block.y+block.size > player.y-30
+){
+
+if(block.color===forbiddenColor){
+
+lives--;
+updateInfo();
+
+block.y=700;
+
+if(lives<=0){
+gameOver();
+}
+
+}
+
+}
+
+});
+
+}
+
+function gameOver(){
+
+gameRunning=false;
+
+alert("Game Over! Score: "+score);
+
+document.location.reload();
+
+}
+
+function gameLoop(){
+
+if(!gameRunning) return;
+
+ctx.clearRect(0,0,500,600);
+
+if(Math.random()<0.03){
+spawnBlock();
+}
+
+updateBlocks();
+checkCollisions();
+
+drawPlayer();
+drawBlocks();
+
+requestAnimationFrame(gameLoop);
+
+}
+
+</script>
+
+</body>
+</html>
